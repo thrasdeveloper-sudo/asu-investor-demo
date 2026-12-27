@@ -6,6 +6,16 @@ let rate = FALLBACK_RATE;
 let rateLive = false;
 let lang = 'es';
 
+/* ---------- CONFIGURACIÓN DE COBROS ----------
+   Cuando tengas tu cuenta de MercadoPago/PayPal, pegá acá los links.
+   Con los links vacíos, todo sigue 100% gratis y no se muestra nada. */
+const PAY = {
+  advisorUrl: '',          // link de pago del sello "Verificado" para asesores
+  advisorPrice: 'USD 10',
+  featuredUrl: '',         // link de pago para destacar fichas
+  featuredPrice: 'USD 5 / semana'
+};
+
 const TYPE_LABEL = {
   es: { office: 'Oficinas', residential: 'Residencial', retail: 'Comercial', mixed: 'Mixto', industrial: 'Industrial / logística' },
   en: { office: 'Offices', residential: 'Residential', retail: 'Retail', mixed: 'Mixed use', industrial: 'Industrial / logistics' }
@@ -448,7 +458,8 @@ function communityCardHTML(L) {
   <article class="property-card community-card">
     <div class="photo">
       ${photo ? `<img src="${photo}" alt="${esc(L.title)}" loading="lazy">` : `<div class="photo-placeholder">🏠</div>`}
-      <span class="badge disponible" style="position:static">${KIND_LABEL[lang][L.kind] || esc(L.kind)}</span>
+      <span class="badge disponible" style="top:auto;bottom:10px;left:10px">${KIND_LABEL[lang][L.kind] || esc(L.kind)}</span>
+      ${L.featured ? `<span class="badge destacado">★ ${t('Destacada', 'Featured')}</span>` : ''}
     </div>
     <div class="property-body">
       <h3>${esc(L.title)}</h3>
@@ -493,6 +504,7 @@ async function loadCommunity() {
   try {
     const index = (await dbRead(IDX_KEY)) || [];
     communityIndex = (Array.isArray(index) ? index.filter((e) => e && e.k) : []).slice().reverse(); /* más nuevas primero */
+    communityIndex.sort((a, b) => (b.f ? 1 : 0) - (a.f ? 1 : 0)); /* destacadas primero (orden estable) */
     if (!communityIndex.length) {
       grid.innerHTML = `<p class="empty-note">${t('Todavía no hay publicaciones. ¡Sé el primero en publicar gratis!', 'No listings yet. Be the first to list for free!')}</p>`;
       updateCommunityMore();
@@ -552,6 +564,7 @@ function advisorCardHTML(A) {
   <article class="property-card advisor-card">
     <div class="photo advisor-photo">
       ${A.photo ? `<img src="${A.photo}" alt="${esc(A.name)}" loading="lazy">` : `<div class="photo-placeholder">👤</div>`}
+      ${A.verified ? `<span class="badge destacado">✓ ${t('Verificado', 'Verified')}</span>` : ''}
     </div>
     <div class="property-body">
       <h3>${esc(A.name)}</h3>
@@ -625,6 +638,61 @@ async function submitAdvisor(form) {
   index.push({ k: key, ts: advisor.ts });
   await dbWrite(ADV_IDX_KEY, JSON.stringify(index));
   return advisor;
+}
+
+/* ---------- cobros: mostrar botones de pago solo si hay link configurado ---------- */
+function applyPayConfig() {
+  if (PAY.advisorUrl) {
+    const w = $('#advPayWrap'); if (w) w.hidden = false;
+    const b = $('#advPayBtn'); if (b) b.href = PAY.advisorUrl;
+    const p = $('#advPayPrice'); if (p) p.textContent = PAY.advisorPrice;
+  }
+  if (PAY.featuredUrl) {
+    const w = $('#featPayWrap'); if (w) w.hidden = false;
+    const b = $('#featPayBtn'); if (b) b.href = PAY.featuredUrl;
+    const p = $('#featPayPrice'); if (p) p.textContent = PAY.featuredPrice;
+  }
+}
+
+/* ---------- herramienta privada del dueño (no aparece en el sitio) ----------
+   Se usa DESPUÉS de confirmar el pago en el panel de MercadoPago/PayPal:
+   • ?destacar=<clave>          → marca esa ficha como destacada (badge + orden arriba)
+   • ?quitarDestacar=<clave>    → quita el destacado
+   • ?verificarAsesor=<clave>   → pone el sello "Verificado" a un asesor
+   Ejemplo: https://…github.io/asu-investor-demo/?destacar=asuInvLabc123 */
+async function ownerAction() {
+  const qs = new URLSearchParams(location.search);
+  const featKey = qs.get('destacar');
+  const unfKey = qs.get('quitarDestacar');
+  const advKey = qs.get('verificarAsesor');
+  if (!featKey && !unfKey && !advKey) return;
+  try {
+    if (featKey || unfKey) {
+      const key = featKey || unfKey;
+      const on = !!featKey;
+      const L = await dbRead(key);
+      if (!L) { alert('Ficha no encontrada: ' + key); return; }
+      L.featured = on;
+      await dbWrite(key, JSON.stringify(L));
+      let index = (await dbRead(IDX_KEY)) || [];
+      if (!Array.isArray(index)) index = [];
+      const entry = index.find((x) => x && x.k === key);
+      if (entry) {
+        entry.f = on ? 1 : 0;
+        await dbWrite(IDX_KEY, JSON.stringify(index));
+      }
+      alert(on ? '★ Ficha destacada: ' + key : 'Destacado quitado: ' + key);
+    }
+    if (advKey) {
+      const A = await dbRead(advKey);
+      if (!A) { alert('Asesor no encontrado: ' + advKey); return; }
+      A.verified = true;
+      await dbWrite(advKey, JSON.stringify(A));
+      alert('✓ Asesor verificado: ' + (A.name || advKey));
+    }
+  } catch (e) {
+    alert('Error: ' + e.message);
+  }
 }
 
 /* ---------- events ---------- */
@@ -757,9 +825,9 @@ document.addEventListener('DOMContentLoaded', () => {
     applyLang();
   }
 
+  applyPayConfig();
   renderAll();
   renderMapDetails(null);
   fetchRate();
-  loadCommunity();
-  loadAdvisors();
+  ownerAction().then(() => { loadCommunity(); loadAdvisors(); });
 });

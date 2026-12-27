@@ -133,6 +133,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .badge.reservado { background: #b7791f; }
 .badge.vendido { background: var(--danger); }
 .badge.disponible { background: #12805c; }
+.badge.destacado { left: auto; right: 10px; background: linear-gradient(135deg, #f7d564, #f0a91f); color: #4a3600; }
+.pay-box { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 18px 0; padding: 14px 18px; border: 1px solid #e2c65c; border-radius: 14px; background: linear-gradient(135deg, #fff8e1, #ffefc2); }
+.pay-box-copy { display: flex; flex-direction: column; gap: 2px; }
+.pay-box-copy strong { color: #5b4300; }
+.pay-box-copy span { font-size: .88rem; color: #6b5310; }
+.pay-price b { color: #8a6d00; }
 .property-body { padding: 1.1rem 1.2rem 1.3rem; display: grid; gap: .55rem; }
 .property-body h3 { margin: 0; font-size: 1.08rem; font-weight: 700; }
 .property-meta { color: var(--muted); font-size: .84rem; margin: 0; }
