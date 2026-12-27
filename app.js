@@ -476,7 +476,7 @@ async function renderCommunityPage() {
   }));
   communityShown += next.length;
   const list = items.filter(Boolean);
-  if (!communityShown && !list.length) {
+  if (!list.length && communityShown >= communityIndex.length) {
     grid.innerHTML = `<p class="empty-note">${t('No hay publicaciones disponibles.', 'No listings available.')}</p>`;
   } else if (list.length) {
     grid.insertAdjacentHTML('beforeend', list.map(communityCardHTML).join(''));
