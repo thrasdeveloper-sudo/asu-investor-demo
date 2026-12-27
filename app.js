@@ -620,6 +620,17 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#communityRefresh').addEventListener('click', loadCommunity);
   $('#communityMore').addEventListener('click', renderCommunityPage);
 
+  /* Buscador del hero: sincroniza con el filtro de propiedades (patrón portal) */
+  const heroForm = $('#heroSearchForm');
+  if (heroForm) {
+    heroForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      $('#searchInput').value = $('#heroSearchInput').value;
+      renderGrid();
+      $('#propiedades').scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+
   renderAll();
   renderMapDetails(null);
   fetchRate();

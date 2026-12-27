@@ -3,8 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Demo bilingüe premium de venta de edificios en Asunción, Paraguay. Datos de ejemplo.">
-  <title>ASU Investor v2 | Edificios en Asunción</title>
+  <meta name="description" content="Portal inmobiliario de Asunción: edificios, departamentos y locales en venta. Mapa interactivo, cotización del dólar y publicaciones gratis de la comunidad.">
+  <title>ASU Investor — Edificios y propiedades en Asunción, Paraguay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -37,12 +40,19 @@
     <!-- HERO -->
     <section class="hero" id="top"><div class="container hero-grid">
       <div class="hero-copy">
-        <p class="eyebrow" data-es="DEMO INMOBILIARIA PREMIUM · ASUNCIÓN" data-en="PREMIUM PROPERTY DEMO · ASUNCIÓN">DEMO INMOBILIARIA PREMIUM · ASUNCIÓN</p>
-        <h1 data-es="Edificios que transforman la ciudad." data-en="Buildings that transform the city.">Edificios que transforman la ciudad.</h1>
-        <p class="hero-lead" data-es="Explorá un portafolio de ejemplo con fichas completas, mapa interactivo, cotización del dólar y materiales para inversores." data-en="Explore a sample portfolio with full fact sheets, an interactive map, the dollar rate and investor materials.">Explorá un portafolio de ejemplo con fichas completas, mapa interactivo, cotización del dólar y materiales para inversores.</p>
+        <p class="eyebrow" data-es="PORTAL INMOBILIARIO · ASUNCIÓN, PARAGUAY" data-en="REAL ESTATE PORTAL · ASUNCIÓN, PARAGUAY">PORTAL INMOBILIARIO · ASUNCIÓN, PARAGUAY</p>
+        <h1 data-es="Edificios, departamentos y locales en Asunción." data-en="Buildings, apartments and spaces in Asunción.">Edificios, departamentos y locales en Asunción.</h1>
+        <p class="hero-lead" data-es="Fichas completas con mapa interactivo, cotización del dólar en vivo y publicaciones gratis de la comunidad." data-en="Full fact sheets with an interactive map, live dollar rate and free community listings.">Fichas completas con mapa interactivo, cotización del dólar en vivo y publicaciones gratis de la comunidad.</p>
+        <form class="hero-search" id="heroSearchForm" role="search">
+          <input id="heroSearchInput" type="search" autocomplete="off"
+            data-es-placeholder="Buscá por barrio, nombre o dirección…"
+            data-en-placeholder="Search by neighborhood, name or address…"
+            placeholder="Buscá por barrio, nombre o dirección…">
+          <button class="button button-primary" type="submit" data-es="Buscar" data-en="Search">Buscar</button>
+        </form>
         <div class="hero-actions">
           <a class="button button-primary" href="#propiedades" data-es="Ver las 8 propiedades" data-en="See the 8 properties">Ver las 8 propiedades</a>
-          <a class="button button-secondary" href="#inversionistas" data-es="Hablar con un asesor" data-en="Talk to an advisor">Hablar con un asesor</a>
+          <a class="button button-secondary" href="#publicar" data-es="Publicar gratis" data-en="List for free">Publicar gratis</a>
         </div>
         <div class="hero-stats">
           <div><strong>08</strong><span data-es="edificios de ejemplo" data-en="sample buildings">edificios de ejemplo</span></div>
@@ -59,6 +69,15 @@
         </div>
         <span class="image-note" data-es="Imagen de referencia · no es la propiedad real" data-en="Reference image · not the actual property">Imagen de referencia · no es la propiedad real</span>
       </div>
+    </div></section>
+
+    <!-- PROMO STRIP (estilo portal inmobiliario) -->
+    <section class="ad-strip"><div class="container ad-strip-inner">
+      <div class="ad-strip-copy">
+        <strong data-es="¿Querés vender o alquilar tu propiedad?" data-en="Want to sell or rent your property?">¿Querés vender o alquilar tu propiedad?</strong>
+        <span data-es="Publicá gratis con fotos, video y ubicación en el mapa. Sin registro y sin comisiones." data-en="List for free with photos, video and a map location. No sign-up, no fees.">Publicá gratis con fotos, video y ubicación en el mapa. Sin registro y sin comisiones.</span>
+      </div>
+      <a class="button button-gold" href="#publicar" data-es="Publicar ahora →" data-en="List now →">Publicar ahora →</a>
     </div></section>
 
     <!-- PROPIEDADES -->
