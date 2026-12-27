@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Demo bilingüe premium de venta de edificios en Asunción, Paraguay. Datos de ejemplo.">
+  <title>ASU Investor v2 | Edificios en Asunción</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-es="Saltar al contenido" data-en="Skip to content">Saltar al contenido</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="ASU Investor">
+        <span class="brand-mark">ASU</span>
+        <span><strong>ASU Investor</strong><small data-es="Edificios · Asunción" data-en="Buildings · Asunción">Edificios · Asunción</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Navegación principal">
+        <a href="#propiedades" data-es="Propiedades" data-en="Properties">Propiedades</a>
+        <a href="#mapa" data-es="Mapa" data-en="Map">Mapa</a>
+        <a href="#bancos" data-es="Dólar y bancos" data-en="Dollar & banks">Dólar y bancos</a>
+        <a href="#inversionistas" data-es="Contacto" data-en="Contact">Contacto</a>
+      </nav>
+      <button id="langToggle" class="lang-toggle" type="button" aria-label="Switch to English">EN</button>
+    </div>
+  </header>
+
+  <div class="rate-strip"><div class="container rate-strip-inner">
+    <span class="status-dot" aria-hidden="true"></span>
+    <span id="rateText" data-es="Cargando cotización…" data-en="Loading rate…">Cargando cotización…</span>
+    <a href="#bancos" data-es="Ver detalle →" data-en="See details →">Ver detalle →</a>
+  </div></div>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" id="top"><div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow" data-es="DEMO INMOBILIARIA PREMIUM · ASUNCIÓN" data-en="PREMIUM PROPERTY DEMO · ASUNCIÓN">DEMO INMOBILIARIA PREMIUM · ASUNCIÓN</p>
+        <h1 data-es="Edificios que transforman la ciudad." data-en="Buildings that transform the city.">Edificios que transforman la ciudad.</h1>
+        <p class="hero-lead" data-es="Explorá un portafolio de ejemplo con fichas completas, mapa interactivo, cotización del dólar y materiales para inversores." data-en="Explore a sample portfolio with full fact sheets, an interactive map, the dollar rate and investor materials.">Explorá un portafolio de ejemplo con fichas completas, mapa interactivo, cotización del dólar y materiales para inversores.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#propiedades" data-es="Ver las 8 propiedades" data-en="See the 8 properties">Ver las 8 propiedades</a>
+          <a class="button button-secondary" href="#inversionistas" data-es="Hablar con un asesor" data-en="Talk to an advisor">Hablar con un asesor</a>
+        </div>
+        <div class="hero-stats">
+          <div><strong>08</strong><span data-es="edificios de ejemplo" data-en="sample buildings">edificios de ejemplo</span></div>
+          <div><strong id="statMinPrice">—</strong><span data-es="precio desde (USD)" data-en="price from (USD)">precio desde (USD)</span></div>
+          <div><strong>ES / EN</strong><span data-es="experiencia bilingüe" data-en="bilingual experience">experiencia bilingüe</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1400&q=85" alt="Imagen urbana de referencia" data-es-alt="Imagen urbana de referencia" data-en-alt="Reference city image">
+        <div class="floating-card">
+          <span class="floating-label" data-es="PROPUESTA DESTACADA" data-en="FEATURED LISTING">PROPUESTA DESTACADA</span>
+          <strong>Torres del River Park</strong>
+          <span data-es="USD 385.000 · Costa del Río" data-en="USD 385,000 · Riverfront">USD 385.000 · Costa del Río</span>
+        </div>
+        <span class="image-note" data-es="Imagen de referencia · no es la propiedad real" data-en="Reference image · not the actual property">Imagen de referencia · no es la propiedad real</span>
+      </div>
+    </div></section>
+
+    <!-- PROPIEDADES -->
+    <section class="section" id="propiedades"><div class="container">
+      <div class="section-heading">
+        <div><p class="eyebrow" data-es="PORTFOLIO DEMO" data-en="DEMO PORTFOLIO">PORTFOLIO DEMO</p>
+        <h2 data-es="Propiedades disponibles" data-en="Available properties">Propiedades disponibles</h2></div>
+        <p data-es="Datos ficticios con fines de demostración." data-en="Fictitious data for demonstration purposes.">Datos ficticios con fines de demostración.</p>
+      </div>
+
+      <div class="filters">
+        <label class="search-field"><span data-es="Buscar" data-en="Search">Buscar</span>
+          <input id="searchInput" type="search" data-es-placeholder="Nombre, barrio, dirección o ID" data-en-placeholder="Name, neighborhood, address or ID" placeholder="Nombre, barrio, dirección o ID"></label>
+        <label><span data-es="Tipo" data-en="Type">Tipo</span>
+          <select id="typeFilter">
+            <option value="all" data-es="Todos" data-en="All">Todos</option>
+            <option value="office" data-es="Oficinas" data-en="Offices">Oficinas</option>
+            <option value="residential" data-es="Residencial" data-en="Residential">Residencial</option>
+            <option value="retail" data-es="Comercial" data-en="Retail">Comercial</option>
+            <option value="mixed" data-es="Mixto" data-en="Mixed use">Mixto</option>
+            <option value="industrial" data-es="Industrial / logística" data-en="Industrial / logistics">Industrial / logística</option>
+          </select></label>
+        <label><span data-es="Estado" data-en="Status">Estado</span>
+          <select id="statusFilter">
+            <option value="all" data-es="Todos" data-en="All">Todos</option>
+            <option value="disponible" data-es="Disponible" data-en="Available">Disponible</option>
+            <option value="reservado" data-es="Reservado" data-en="Reserved">Reservado</option>
+            <option value="vendido" data-es="Vendido" data-en="Sold">Vendido</option>
+          </select></label>
+        <label><span data-es="Ordenar" data-en="Sort">Ordenar</span>
+          <select id="sortSelect">
+            <option value="price-asc" data-es="Precio: menor a mayor" data-en="Price: low to high">Precio: menor a mayor</option>
+            <option value="price-desc" data-es="Precio: mayor a menor" data-en="Price: high to low">Precio: mayor a menor</option>
+            <option value="year-desc" data-es="Año: más nuevo" data-en="Year: newest">Año: más nuevo</option>
+            <option value="area-desc" data-es="Superficie: mayor" data-en="Area: largest">Superficie: mayor</option>
+          </select></label>
+        <button id="resetFilter" class="button button-small" type="button" data-es="Limpiar" data-en="Clear">Limpiar</button>
+      </div>
+
+      <p id="resultsCount" class="results-count" aria-live="polite"></p>
+      <div id="propertyGrid" class="property-grid" aria-live="polite"></div>
+    </div></section>
+
+    <!-- MAPA -->
+    <section class="section section-dark" id="mapa"><div class="container">
+      <div class="section-heading section-heading-light">
+        <div><p class="eyebrow" data-es="UBICACIÓN" data-en="LOCATION">UBICACIÓN</p>
+        <h2 data-es="Mapa interactivo" data-en="Interactive map">Mapa interactivo</h2></div>
+        <p data-es="Tocá “Ver en el mapa” en cualquier propiedad." data-en="Tap “Show on map” on any property.">Tocá “Ver en el mapa” en cualquier propiedad.</p>
+      </div>
+      <div class="map-layout">
+        <iframe id="mapFrame" title="Google Maps - Asunción" src="https://www.google.com/maps?q=-25.2637,-57.5759&z=12&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <aside id="mapDetails" class="map-details" aria-live="polite"></aside>
+      </div>
+    </div></section>
+
+    <!-- AEROPUERTO -->
+    <section class="section" id="aeropuerto"><div class="container airport-grid">
+      <div class="airport-card">
+        <p class="eyebrow" data-es="CONECTIVIDAD" data-en="CONNECTIVITY">CONECTIVIDAD</p>
+        <h2 data-es="Aeropuerto Internacional Silvio Pettirossi" data-en="Silvio Pettirossi International Airport">Aeropuerto Internacional Silvio Pettirossi</h2>
+        <p data-es="Referencia desde el centro de Asunción. Los tiempos varían según el tráfico y el punto de salida." data-en="Reference from central Asunción. Travel times vary by traffic and starting point.">Referencia desde el centro de Asunción. Los tiempos varían según el tráfico y el punto de salida.</p>
+        <div class="airport-facts">
+          <div><strong>ASU</strong><span data-es="código IATA" data-en="IATA code">código IATA</span></div>
+          <div><strong>~25 km</strong><span data-es="distancia estimada" data-en="estimated distance">distancia estimada</span></div>
+          <div><strong>30–45 min</strong><span data-es="en auto, hora pico" data-en="by car, rush hour">en auto, hora pico</span></div>
+        </div>
+        <a class="text-link" href="https://www.google.com/maps/dir/?api=1&destination=Silvio+Pettirossi+International+Airport+Asuncion" target="_blank" rel="noopener" data-es="Abrir indicaciones en Google Maps →" data-en="Open directions in Google Maps →">Abrir indicaciones en Google Maps →</a>
+      </div>
+      <div class="investor-quote"><span class="quote-mark">“</span>
+        <p data-es="La cercanía al aeropuerto, la vascularidad y la infraestructura del barrio son claves para evaluar el valor de una inversión inmobiliaria." data-en="Airport proximity, traffic flow and neighborhood infrastructure are key factors when assessing real-estate investment value.">La cercanía al aeropuerto, la vascularidad y la infraestructura del barrio son claves para evaluar el valor de una inversión inmobiliaria.</p>
+        <span data-es="Contenido editorial de demostración" data-en="Demo editorial content">Contenido editorial de demostración</span>
+      </div>
+    </div></section>
+
+    <!-- DÓLAR Y BANCOS -->
+    <section class="section section-muted" id="bancos"><div class="container">
+      <div class="section-heading">
+        <div><p class="eyebrow" data-es="FINANZAS" data-en="FINANCE">FINANZAS</p>
+        <h2 data-es="Cotización del dólar y bancos" data-en="Dollar rate and banks">Cotización del dólar y bancos</h2></div>
+        <span id="ratePill" class="demo-pill demo-pill-dark" data-es="SIMULADO" data-en="SIMULATED">SIMULADO</span>
+      </div>
+      <div class="finance-grid">
+        <div class="converter-card">
+          <h3 data-es="Conversor USD → PYG" data-en="USD → PYG converter">Conversor USD → PYG</h3>
+          <p id="rateSourceNote" data-es="Intentando obtener la cotización en vivo…" data-en="Trying to fetch the live rate…">Intentando obtener la cotización en vivo…</p>
+          <label for="usdAmount" data-es="Monto en dólares" data-en="Amount in USD">Monto en dólares</label>
+          <div class="input-with-prefix"><span>USD</span><input id="usdAmount" type="number" min="0" step="1000" value="100000"></div>
+          <div id="conversionResult" class="conversion-result" aria-live="polite"></div>
+          <button id="rateRefresh" class="button button-small" type="button" data-es="Actualizar cotización" data-en="Refresh rate">Actualizar cotización</button>
+        </div>
+        <div class="table-card">
+          <table><thead><tr>
+            <th data-es="Banco (referencia)" data-en="Bank (reference)">Banco (referencia)</th>
+            <th data-es="Compra" data-en="Buy">Compra</th>
+            <th data-es="Venta" data-en="Sell">Venta</th>
+          </tr></thead><tbody id="bankTable"></tbody></table>
+          <p class="table-note" data-es="Tasas de referencia simuladas para la demo. Reemplazar por datos verificados antes de publicar." data-en="Simulated reference rates for this demo. Replace with verified data before publishing.">Tasas de referencia simuladas para la demo. Reemplazar por datos verificados antes de publicar.</p>
+        </div>
+      </div>
+    </div></section>
+
+    <!-- VENTAS -->
+    <section class="section" id="ventas"><div class="container">
+      <div class="section-heading">
+        <div><p class="eyebrow" data-es="DATOS DE VENTA" data-en="SALES DATA">DATOS DE VENTA</p>
+        <h2 data-es="Actividad comercial de ejemplo" data-en="Sample sales activity">Actividad comercial de ejemplo</h2></div>
+        <p data-es="No representan operaciones reales." data-en="These are not real transactions.">No representan operaciones reales.</p>
+      </div>
+      <div class="table-card table-card-wide">
+        <table><thead><tr>
+          <th data-es="Propiedad" data-en="Property">Propiedad</th>
+          <th data-es="Barrio" data-en="Neighborhood">Barrio</th>
+          <th data-es="Estado" data-en="Status">Estado</th>
+          <th data-es="Precio USD" data-en="Price USD">Precio USD</th>
+          <th data-es="Equivalente PYG" data-en="PYG equivalent">Equivalente PYG</th>
+          <th data-es="Índice (0–100)" data-en="Score (0–100)">Índice (0–100)</th>
+        </tr></thead><tbody id="salesTable"></tbody></table>
+      </div>
+    </div></section>
+
+    <!-- INVERSIONISTAS -->
+    <section class="section investor-section" id="inversionistas"><div class="container investor-grid">
+      <div>
+        <p class="eyebrow" data-es="OPORTUNIDADES" data-en="OPPORTUNITIES">OPORTUNIDADES</p>
+        <h2 data-es="Conectá con un asesor" data-en="Connect with an advisor">Conectá con un asesor</h2>
+        <p data-es="Dejá tus datos para una demostración de contacto. Este formulario no envía información a un servidor." data-en="Leave your details for a contact demo. This form does not send information to a server.">Dejá tus datos para una demostración de contacto. Este formulario no envía información a un servidor.</p>
+        <ul class="check-list">
+          <li data-es="Fichas técnicas por edificio" data-en="Technical fact sheets per building">Fichas técnicas por edificio</li>
+          <li data-es="Análisis de ubicación y conectividad" data-en="Location and connectivity analysis">Análisis de ubicación y conectividad</li>
+          <li data-es="Escenarios de renta y valorización" data-en="Rental and appreciation scenarios">Escenarios de renta y valorización</li>
+        </ul>
+      </div>
+      <form id="investorForm" class="contact-form">
+        <label><span data-es="Nombre" data-en="Name">Nombre</span>
+          <input name="name" type="text" required data-es-placeholder="Tu nombre" data-en-placeholder="Your name" placeholder="Tu nombre"></label>
+        <label><span data-es="Correo electrónico" data-en="Email">Correo electrónico</span>
+          <input name="email" type="email" required data-es-placeholder="nombre@ejemplo.com" data-en-placeholder="name@example.com" placeholder="nombre@ejemplo.com"></label>
+        <label><span data-es="Propiedad de interés" data-en="Property of interest">Propiedad de interés</span>
+          <select name="property" id="formPropertySelect"><option value="" data-es="Sin preferencia" data-en="No preference">Sin preferencia</option></select></label>
+        <label><span data-es="Mensaje" data-en="Message">Mensaje</span>
+          <textarea name="message" rows="4" data-es-placeholder="Contanos qué propiedad te interesa" data-en-placeholder="Tell us which property interests you" placeholder="Contanos qué propiedad te interesa"></textarea></label>
+        <button class="button button-primary" type="submit" data-es="Solicitar información" data-en="Request information">Solicitar información</button>
+        <p id="formMessage" class="form-message" aria-live="polite"></p>
+      </form>
+    </div></section>
+  </main>
+
+  <!-- MODAL DE FICHA -->
+  <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-panel">
+      <button class="modal-close" type="button" data-close aria-label="Cerrar">✕</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <footer class="site-footer"><div class="container footer-grid">
+    <div><strong>ASU Investor v2</strong><p data-es="Demo para cliente · Asunción, Paraguay" data-en="Client demo · Asunción, Paraguay">Demo para cliente · Asunción, Paraguay</p></div>
+    <div><p data-es="Fotografías de referencia: Unsplash. Mapas: Google Maps. Reemplazar por fotos reales con autorización antes de publicar." data-en="Reference photos: Unsplash. Maps: Google Maps. Replace with authorized real photos before publishing.">Fotografías de referencia: Unsplash. Mapas: Google Maps. Reemplazar por fotos reales con autorización antes de publicar.</p></div>
+    <div><a href="./INVESTIGACION.md" data-es="Ver investigación ↗" data-en="View research ↗">Ver investigación ↗</a><br><a href="./README.md" data-es="Leer README ↗" data-en="Read README ↗">Leer README ↗</a></div>
+  </div><div class="container footer-bottom">
+    <span>© 2026 ASU Investor</span><span data-es="Todos los datos comerciales son ficticios." data-en="All commercial data is fictitious.">Todos los datos comerciales son ficticios.</span>
+  </div></footer>
+
+  <noscript><p class="noscript">Activa JavaScript para ver las propiedades de la demo.</p></noscript>
+  <script src="./app.js" defer></script>
+</body>
+</html>
