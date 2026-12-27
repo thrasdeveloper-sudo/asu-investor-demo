@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://thrasdeveloper-sudo.github.io/asu-investor-demo/sitemap.xml

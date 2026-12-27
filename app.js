@@ -751,6 +751,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  /* Si el navegador del visitante está en inglés, arranca en EN (para extranjeros) */
+  if (lang === 'es' && navigator.language && navigator.language.toLowerCase().startsWith('en')) {
+    lang = 'en';
+    applyLang();
+  }
+
   renderAll();
   renderMapDetails(null);
   fetchRate();

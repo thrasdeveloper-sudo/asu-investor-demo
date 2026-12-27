@@ -92,6 +92,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .ad-strip-copy { display: grid; gap: .1rem; }
 .ad-strip-copy strong { font-family: var(--font-display); font-size: 1.08rem; font-weight: 800; letter-spacing: -.01em; }
 .ad-strip-copy span { font-size: .88rem; color: #4a3a10; }
+.ad-strip-link { color: #4a3a10; font-weight: 700; font-size: .88rem; text-decoration: underline; text-underline-offset: 3px; }
+.ad-strip-link:hover { color: #2b2005; }
 
 /* Buttons */
 .button { display: inline-block; border: 0; border-radius: 12px; padding: .75rem 1.4rem; font-family: var(--font-display); font-weight: 700; font-size: .95rem; cursor: pointer; text-decoration: none; transition: transform .12s ease, box-shadow .12s ease, background .12s ease; }
