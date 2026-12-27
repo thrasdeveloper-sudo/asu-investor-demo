@@ -138,6 +138,7 @@ function applyLang() {
   });
   $('#langToggle').textContent = lang === 'es' ? 'EN' : 'ES';
   renderAll();
+  updateCommunityMore();
 }
 
 /* ---------- rate (live with fallback) ---------- */
@@ -354,7 +355,8 @@ function renderAll() {
 const IDX_KEY = 'asuInvIdxX9k2Qp7Lm4Zt8Wq1';
 const DB_WRITE = 'https://textdb.online/update';
 const DB_READ = 'https://textdb.online/';
-const MAX_COMMUNITY = 48;
+const MAX_COMMUNITY = 300;  /* máximo de fichas activas en el índice */
+const PAGE_SIZE = 12;       /* fichas por página en la grilla ("Ver más") */
 
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, (c) =>
@@ -390,7 +392,7 @@ async function dbWrite(key, value) {
 }
 
 /* Comprime una imagen a JPEG base64 (máx ~maxPx px, calidad q) */
-function compressImage(file, maxPx = 900, q = 0.62) {
+function compressImage(file, maxPx = 800, q = 0.55) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     const url = URL.createObjectURL(file);
@@ -416,10 +418,10 @@ async function readCompressedPhotos(fileList) {
     try {
       let data = await compressImage(f);
       // si quedó muy grande, reintentar más comprimida
-      if (data.length > 90000) data = await compressImage(f, 640, 0.5);
+      if (data.length > 70000) data = await compressImage(f, 560, 0.45);
       out.push(data);
     } catch { /* saltar imagen invalida */ }
-    if (out.join('').length > 160000) break; // no pasar el límite del registro
+    if (out.join('').length > 130000) break; // margen seguro bajo el límite de 200k del registro
   }
   return out;
 }
@@ -429,51 +431,77 @@ const KIND_LABEL = {
   en: { departamento: 'Apartment', casa: 'House', terreno: 'Land', edificio: 'Building', local: 'Commercial space', quinta: 'Country house / farm', otro: 'Other' }
 };
 
+let communityIndex = [];   /* claves del índice, más nuevas primero */
+let communityShown = 0;    /* cuántas entradas ya renderizamos */
+
+function communityCardHTML(L) {
+  const photo = (L.photos && L.photos[0]) || '';
+  const price = L.price ? fmtUSD(L.price) + (L.price * rate ? ` <small>· ${fmtPYG(L.price * rate)}</small>` : '') : t('Consultar', 'Inquire');
+  const contact = [];
+  if (L.phone) contact.push(`<a class="button btn-ghost" href="tel:${esc(L.phone)}">📞 ${t('Llamar', 'Call')}</a>`);
+  if (L.email) contact.push(`<a class="button btn-ghost" href="mailto:${esc(L.email)}?subject=${encodeURIComponent('Consulta: ' + L.title)}">✉️ ${t('Correo', 'Email')}</a>`);
+  if (L.video) contact.push(`<a class="button btn-ghost" href="${esc(L.video)}" target="_blank" rel="noopener">🎬 ${t('Video', 'Video')}</a>`);
+  contact.push(`<a class="button btn-map" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(L.address + ', Asuncion, Paraguay')}">📍 ${t('Mapa', 'Map')}</a>`);
+  const date = L.ts ? new Date(L.ts).toLocaleDateString(lang === 'es' ? 'es-PY' : 'en-US') : '';
+  return `
+  <article class="property-card community-card">
+    <div class="photo">
+      ${photo ? `<img src="${photo}" alt="${esc(L.title)}" loading="lazy">` : `<div class="photo-placeholder">🏠</div>`}
+      <span class="badge disponible" style="position:static">${KIND_LABEL[lang][L.kind] || esc(L.kind)}</span>
+    </div>
+    <div class="property-body">
+      <h3>${esc(L.title)}</h3>
+      <p class="property-meta">${esc(L.address)}${date ? ' · ' + date : ''}</p>
+      <p class="property-price">${price}</p>
+      ${L.desc ? `<p class="muted community-desc">${esc(L.desc)}</p>` : ''}
+      <p class="property-meta">${t('Publicado por', 'Listed by')} ${esc(L.owner)}</p>
+      <div class="property-actions">${contact.join('')}</div>
+    </div>
+  </article>`;
+}
+
+function updateCommunityMore() {
+  const btn = $('#communityMore');
+  if (!btn) return;
+  const left = Math.max(0, communityIndex.length - communityShown);
+  btn.hidden = left === 0;
+  btn.textContent = t(`Ver más (${left} restante${left === 1 ? '' : 's'})`, `Show more (${left} left)`);
+}
+
+async function renderCommunityPage() {
+  const grid = $('#communityGrid');
+  const next = communityIndex.slice(communityShown, communityShown + PAGE_SIZE);
+  const items = await Promise.all(next.map(async (entry) => {
+    try { return await dbRead(entry.k); } catch { return null; }
+  }));
+  communityShown += next.length;
+  const list = items.filter(Boolean);
+  if (!communityShown && !list.length) {
+    grid.innerHTML = `<p class="empty-note">${t('No hay publicaciones disponibles.', 'No listings available.')}</p>`;
+  } else if (list.length) {
+    grid.insertAdjacentHTML('beforeend', list.map(communityCardHTML).join(''));
+  }
+  updateCommunityMore();
+}
+
 async function loadCommunity() {
   const grid = $('#communityGrid');
   if (!grid) return;
+  communityShown = 0;
   grid.innerHTML = `<p class="empty-note">${t('Cargando publicaciones…', 'Loading listings…')}</p>`;
   try {
     const index = (await dbRead(IDX_KEY)) || [];
-    if (!index.length) {
+    communityIndex = (Array.isArray(index) ? index.filter((e) => e && e.k) : []).slice().reverse(); /* más nuevas primero */
+    if (!communityIndex.length) {
       grid.innerHTML = `<p class="empty-note">${t('Todavía no hay publicaciones. ¡Sé el primero en publicar gratis!', 'No listings yet. Be the first to list for free!')}</p>`;
+      updateCommunityMore();
       return;
     }
-    const items = await Promise.all(index.slice(0, MAX_COMMUNITY).map(async (entry) => {
-      try { return await dbRead(entry.k); } catch { return null; }
-    }));
-    const list = items.filter(Boolean).sort((a, b) => (b.ts || 0) - (a.ts || 0));
-    if (!list.length) {
-      grid.innerHTML = `<p class="empty-note">${t('No hay publicaciones disponibles.', 'No listings available.')}</p>`;
-      return;
-    }
-    grid.innerHTML = list.map((L) => {
-      const photo = (L.photos && L.photos[0]) || '';
-      const price = L.price ? fmtUSD(L.price) + (L.price * rate ? ` <small>· ${fmtPYG(L.price * rate)}</small>` : '') : t('Consultar', 'Inquire');
-      const contact = [];
-      if (L.phone) contact.push(`<a class="button btn-ghost" href="tel:${esc(L.phone)}">📞 ${t('Llamar', 'Call')}</a>`);
-      if (L.email) contact.push(`<a class="button btn-ghost" href="mailto:${esc(L.email)}?subject=${encodeURIComponent('Consulta: ' + L.title)}">✉️ ${t('Correo', 'Email')}</a>`);
-      if (L.video) contact.push(`<a class="button btn-ghost" href="${esc(L.video)}" target="_blank" rel="noopener">🎬 ${t('Video', 'Video')}</a>`);
-      contact.push(`<a class="button btn-map" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(L.address + ', Asuncion, Paraguay')}">📍 ${t('Mapa', 'Map')}</a>`);
-      const date = L.ts ? new Date(L.ts).toLocaleDateString(lang === 'es' ? 'es-PY' : 'en-US') : '';
-      return `
-      <article class="property-card community-card">
-        <div class="photo">
-          ${photo ? `<img src="${photo}" alt="${esc(L.title)}" loading="lazy">` : `<div class="photo-placeholder">🏠</div>`}
-          <span class="badge disponible" style="position:static">${KIND_LABEL[lang][L.kind] || esc(L.kind)}</span>
-        </div>
-        <div class="property-body">
-          <h3>${esc(L.title)}</h3>
-          <p class="property-meta">${esc(L.address)}${date ? ' · ' + date : ''}</p>
-          <p class="property-price">${price}</p>
-          ${L.desc ? `<p class="muted community-desc">${esc(L.desc)}</p>` : ''}
-          <p class="property-meta">${t('Publicado por', 'Listed by')} ${esc(L.owner)}</p>
-          <div class="property-actions">${contact.join('')}</div>
-        </div>
-      </article>`;
-    }).join('');
+    grid.innerHTML = '';
+    await renderCommunityPage();
   } catch {
     grid.innerHTML = `<p class="empty-note">${t('No se pudieron cargar las publicaciones (servicio demo no disponible).', 'Could not load listings (demo service unavailable).')}</p>`;
+    updateCommunityMore();
   }
 }
 
@@ -590,6 +618,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   $('#communityRefresh').addEventListener('click', loadCommunity);
+  $('#communityMore').addEventListener('click', renderCommunityPage);
 
   renderAll();
   renderMapDetails(null);
