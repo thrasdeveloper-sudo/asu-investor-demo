@@ -24,6 +24,7 @@
         <a href="#mapa" data-es="Mapa" data-en="Map">Mapa</a>
         <a href="#bancos" data-es="Dólar y bancos" data-en="Dollar & banks">Dólar y bancos</a>
         <a href="#publicar" data-es="Publicar gratis" data-en="List for free">Publicar gratis</a>
+        <a href="#asesores" data-es="Asesores" data-en="Advisors">Asesores</a>
         <a href="#inversionistas" data-es="Contacto" data-en="Contact">Contacto</a>
       </nav>
       <button id="langToggle" class="lang-toggle" type="button" aria-label="Switch to English">EN</button>
@@ -266,6 +267,61 @@
       </div>
       <div id="communityGrid" class="property-grid" aria-live="polite"></div>
       <div class="community-more"><button id="communityMore" class="button" type="button" hidden>Ver más</button></div>
+    </div></section>
+
+    <!-- ASESORES -->
+    <section class="section" id="asesores"><div class="container">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow" data-es="PROFESIONALES" data-en="PROFESSIONALS">PROFESIONALES</p>
+          <h2 data-es="Asesores registrados" data-en="Registered advisors">Asesores registrados</h2>
+        </div>
+        <p data-es="Corredores e inmobiliarias que se registran gratis y aparecen en el directorio con su matrícula y contacto." data-en="Brokers and agencies that register for free and appear in the directory with their license and contact.">Corredores e inmobiliarias que se registran gratis y aparecen en el directorio con su matrícula y contacto.</p>
+      </div>
+      <div id="advisorGrid" class="property-grid" aria-live="polite"></div>
+
+      <div class="publish-layout advisor-layout">
+        <form id="advForm" class="contact-form publish-form">
+          <h3 data-es="Registrate como asesor" data-en="Register as an advisor">Registrate como asesor</h3>
+          <p class="form-hint" data-es="🆓 Inscripción gratuita por lanzamiento; el cobro por inscripción se habilitará más adelante." data-en="🆓 Free registration for the launch; paid registration will be enabled later.">🆓 Inscripción gratuita por lanzamiento; el cobro por inscripción se habilitará más adelante.</p>
+          <div class="form-row-2">
+            <label><span data-es="Nombre y apellido *" data-en="Full name *">Nombre y apellido *</span>
+              <input name="name" type="text" required maxlength="80" data-es-placeholder="Ej: María González" data-en-placeholder="E.g.: Maria Gonzalez" placeholder="Ej: María González"></label>
+            <label><span data-es="Inmobiliaria" data-en="Agency">Inmobiliaria</span>
+              <input name="agency" type="text" maxlength="90" data-es-placeholder="Ej: Rivera Propiedades" data-en-placeholder="E.g.: Rivera Properties" placeholder="Ej: Rivera Propiedades"></label>
+          </div>
+          <div class="form-row-2">
+            <label><span data-es="Matrícula o registro" data-en="License or registration">Matrícula o registro</span>
+              <input name="license" type="text" maxlength="40" data-es-placeholder="Ej: CPI 1234" data-en-placeholder="E.g.: CPI 1234" placeholder="Ej: CPI 1234"></label>
+            <label><span data-es="Zona de trabajo *" data-en="Work area *">Zona de trabajo *</span>
+              <input name="zone" type="text" required maxlength="60" data-es-placeholder="Ej: Villa Morra, Carmelitas" data-en-placeholder="E.g.: Villa Morra, Carmelitas" placeholder="Ej: Villa Morra, Carmelitas"></label>
+          </div>
+          <div class="form-row-2">
+            <label><span data-es="Teléfono *" data-en="Phone *">Teléfono *</span>
+              <input name="phone" type="tel" required maxlength="30" data-es-placeholder="Ej: +595 981 000000" data-en-placeholder="E.g.: +595 981 000000" placeholder="Ej: +595 981 000000"></label>
+            <label><span data-es="Correo" data-en="Email">Correo</span>
+              <input name="email" type="email" maxlength="120" data-es-placeholder="nombre@ejemplo.com" data-en-placeholder="name@example.com" placeholder="nombre@ejemplo.com"></label>
+          </div>
+          <label><span data-es="Especialidad o descripción" data-en="Specialty or description">Especialidad o descripción</span>
+            <textarea name="desc" rows="2" maxlength="400" data-es-placeholder="Ej: Venta y alquiler de departamentos en zona céntrica…" data-en-placeholder="E.g.: Sales and rentals of apartments in the city center…" placeholder="Ej: Venta y alquiler de departamentos en zona céntrica…"></textarea></label>
+          <label><span data-es="Foto profesional (opcional)" data-en="Professional photo (optional)">Foto profesional (opcional)</span>
+            <input name="photo" id="advPhoto" type="file" accept="image/*"></label>
+          <p id="advPhotoNote" class="form-hint"></p>
+          <button class="button button-primary" id="advSubmit" type="submit" data-es="Registrarme como asesor" data-en="Register as an advisor">Registrarme como asesor</button>
+          <p id="advMessage" class="form-message" aria-live="polite"></p>
+        </form>
+
+        <aside class="publish-side">
+          <h3 data-es="¿Qué incluye?" data-en="What's included?">¿Qué incluye?</h3>
+          <div class="publish-tips">
+            <p data-es="🪪 Tu ficha con matrícula, zona y contacto en el directorio." data-en="🪪 Your profile with license, area and contact in the directory.">🪪 Tu ficha con matrícula, zona y contacto en el directorio.</p>
+            <p data-es="📸 Foto profesional opcional (se comprime sola)." data-en="📸 Optional professional photo (auto-compressed).">📸 Foto profesional opcional (se comprime sola).</p>
+            <p data-es="🆓 Gratis por lanzamiento — el cobro por inscripción llega después." data-en="🆓 Free for the launch — paid registration comes later.">🆓 Gratis por lanzamiento — el cobro por inscripción llega después.</p>
+            <p data-es="🔒 No pedimos DNI ni documentos; solo datos de contacto públicos." data-en="🔒 We don't ask for ID or documents; only public contact data.">🔒 No pedimos DNI ni documentos; solo datos de contacto públicos.</p>
+            <p data-es="⏳ Servicio demo: las fichas sin visitas se borran a los 30 días." data-en="⏳ Demo service: profiles without visits are removed after 30 days.">⏳ Servicio demo: las fichas sin visitas se borran a los 30 días.</p>
+          </div>
+        </aside>
+      </div>
     </div></section>
 
     <!-- INVERSIONISTAS -->

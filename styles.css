@@ -251,6 +251,11 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .community-card .property-actions .button { font-size: .8rem; padding: .45rem .7rem; }
 .muted { color: var(--muted); }
 
+/* Asesores */
+.advisor-layout { margin-top: 2.2rem; }
+.advisor-photo { aspect-ratio: 4/3; }
+.advisor-card .property-facts { margin: 0; }
+
 /* Responsive */
 @media (max-width: 900px) {
   .hero-grid, .map-layout, .airport-grid, .finance-grid, .investor-grid, .footer-grid, .publish-layout { grid-template-columns: 1fr; }

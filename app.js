@@ -344,6 +344,7 @@ function renderAll() {
   renderSales();
   renderFormOptions();
   renderStats();
+  renderAdvisors();
   const details = $('#mapDetails');
   if (details && !details.querySelector('h3')) renderMapDetails(null);
 }
@@ -535,6 +536,97 @@ async function submitListing(form) {
   return listing;
 }
 
+/* ---------- asesores registrados (gratis por lanzamiento) ----------
+   Mismo backend anónimo textdb.online que las publicaciones.
+   El cobro por inscripción se habilitará más adelante. */
+const ADV_IDX_KEY = 'asuInvAdvIdxQ7mK2pV9xR4tW6';
+const MAX_ADVISORS = 100;
+
+let advisors = []; /* registros cargados, más nuevos primero */
+
+function advisorCardHTML(A) {
+  const contact = [];
+  if (A.phone) contact.push(`<a class="button btn-ghost" href="tel:${esc(A.phone)}">📞 ${t('Llamar', 'Call')}</a>`);
+  if (A.email) contact.push(`<a class="button btn-ghost" href="mailto:${esc(A.email)}?subject=${encodeURIComponent('Consulta para ' + A.name)}">✉️ ${t('Correo', 'Email')}</a>`);
+  return `
+  <article class="property-card advisor-card">
+    <div class="photo advisor-photo">
+      ${A.photo ? `<img src="${A.photo}" alt="${esc(A.name)}" loading="lazy">` : `<div class="photo-placeholder">👤</div>`}
+    </div>
+    <div class="property-body">
+      <h3>${esc(A.name)}</h3>
+      ${A.agency ? `<p class="property-meta">${esc(A.agency)}</p>` : ''}
+      <p class="property-facts">
+        ${A.license ? `<span>🪪 <b>${esc(A.license)}</b></span>` : ''}
+        ${A.zone ? `<span>📍 <b>${esc(A.zone)}</b></span>` : ''}
+      </p>
+      ${A.desc ? `<p class="muted community-desc">${esc(A.desc)}</p>` : ''}
+      <div class="property-actions">${contact.join('') || `<span class="muted">${t('Sin contacto público', 'No public contact')}</span>`}</div>
+    </div>
+  </article>`;
+}
+
+function renderAdvisors() {
+  const grid = $('#advisorGrid');
+  if (!grid) return;
+  if (!advisors.length) {
+    grid.innerHTML = `<p class="empty-note">${t('Todavía no hay asesores registrados. ¡Sumate gratis!', 'No advisors registered yet. Join for free!')}</p>`;
+    return;
+  }
+  grid.innerHTML = advisors.map(advisorCardHTML).join('');
+}
+
+async function loadAdvisors() {
+  const grid = $('#advisorGrid');
+  if (!grid) return;
+  grid.innerHTML = `<p class="empty-note">${t('Cargando asesores…', 'Loading advisors…')}</p>`;
+  try {
+    const index = (await dbRead(ADV_IDX_KEY)) || [];
+    const entries = (Array.isArray(index) ? index.filter((e) => e && e.k) : []).slice().reverse();
+    const items = await Promise.all(entries.map(async (entry) => {
+      try { return await dbRead(entry.k); } catch { return null; }
+    }));
+    advisors = items.filter(Boolean);
+    renderAdvisors();
+  } catch {
+    grid.innerHTML = `<p class="empty-note">${t('No se pudieron cargar los asesores (servicio demo no disponible).', 'Could not load advisors (demo service unavailable).')}</p>`;
+  }
+}
+
+async function submitAdvisor(form) {
+  const fd = new FormData(form);
+  let photo = '';
+  const files = Array.from(fd.getAll('photo') || []).filter((f) => f && f.type && f.type.startsWith('image/'));
+  if (files.length) {
+    try {
+      photo = await compressImage(files[0], 600, 0.5);
+      if (photo.length > 70000) photo = await compressImage(files[0], 420, 0.42);
+    } catch { photo = ''; }
+  }
+  const advisor = {
+    k: null,
+    ts: Date.now(),
+    name: String(fd.get('name') || '').slice(0, 80),
+    agency: String(fd.get('agency') || '').slice(0, 90),
+    license: String(fd.get('license') || '').slice(0, 40),
+    zone: String(fd.get('zone') || '').slice(0, 60),
+    phone: String(fd.get('phone') || '').slice(0, 30),
+    email: String(fd.get('email') || '').slice(0, 120),
+    desc: String(fd.get('desc') || '').slice(0, 400),
+    photo
+  };
+  const key = randKey('asuInvA');
+  advisor.k = key;
+  await dbWrite(key, JSON.stringify(advisor));
+  let index = [];
+  try { index = (await dbRead(ADV_IDX_KEY)) || []; } catch { index = []; }
+  if (!Array.isArray(index)) index = [];
+  index = index.filter((e) => e && e.k).slice(-(MAX_ADVISORS - 1));
+  index.push({ k: key, ts: advisor.ts });
+  await dbWrite(ADV_IDX_KEY, JSON.stringify(index));
+  return advisor;
+}
+
 /* ---------- events ---------- */
 document.addEventListener('DOMContentLoaded', () => {
   $('#langToggle').addEventListener('click', () => { lang = lang === 'es' ? 'en' : 'es'; applyLang(); });
@@ -620,6 +712,34 @@ document.addEventListener('DOMContentLoaded', () => {
   $('#communityRefresh').addEventListener('click', loadCommunity);
   $('#communityMore').addEventListener('click', renderCommunityPage);
 
+  /* --- registrarse como asesor --- */
+  const advPhoto = $('#advPhoto');
+  advPhoto.addEventListener('change', () => {
+    $('#advPhotoNote').textContent = advPhoto.files.length
+      ? t('1 foto seleccionada. Se comprime automáticamente.', '1 photo selected. Auto-compressed.')
+      : '';
+  });
+
+  $('#advForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $('#advSubmit');
+    const msg = $('#advMessage');
+    btn.disabled = true;
+    msg.textContent = t('Registrando…', 'Registering…');
+    try {
+      await submitAdvisor(e.target);
+      msg.textContent = '✓ ' + t('¡Listo! Ya aparecés en el directorio de asesores.', '✓ Done! You now appear in the advisor directory.');
+      e.target.reset();
+      $('#advPhotoNote').textContent = '';
+      loadAdvisors();
+    } catch (err) {
+      msg.textContent = '✗ ' + t('No se pudo registrar (servicio demo saturado o sin conexión). Probá de nuevo en unos minutos.',
+        'Could not register (demo service busy or offline). Try again in a few minutes.');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
   /* Buscador del hero: sincroniza con el filtro de propiedades (patrón portal) */
   const heroForm = $('#heroSearchForm');
   if (heroForm) {
@@ -635,4 +755,5 @@ document.addEventListener('DOMContentLoaded', () => {
   renderMapDetails(null);
   fetchRate();
   loadCommunity();
+  loadAdvisors();
 });
