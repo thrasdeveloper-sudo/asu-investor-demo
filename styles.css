@@ -183,9 +183,28 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .footer-bottom { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid #1c2745; margin-top: 1.8rem; padding-top: 1.2rem; font-size: .76rem; flex-wrap: wrap; }
 .noscript { text-align: center; padding: 1rem; background: #fff3cd; }
 
+/* Publicar gratis */
+.publish-layout { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1.6rem; align-items: start; }
+.publish-form { background: var(--card, #fff); border: 1px solid var(--line, #e3e8f2); border-radius: 14px; padding: 1.4rem; }
+.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.publish-form input[type="file"] { border: 1px dashed var(--line, #c9d3e8); border-radius: 10px; padding: .6rem; width: 100%; background: #f8faff; }
+.form-hint { font-size: .8rem; color: var(--muted); min-height: 1em; margin: -.4rem 0 .6rem; }
+.publish-side { position: sticky; top: 84px; display: flex; flex-direction: column; gap: .7rem; }
+.publish-side iframe { width: 100%; height: 320px; border: 0; border-radius: 14px; box-shadow: 0 8px 24px rgba(10, 20, 50, .12); }
+.publish-tips { background: #eef4ff; border: 1px solid #d5e2fb; border-radius: 12px; padding: .9rem 1rem; font-size: .84rem; display: flex; flex-direction: column; gap: .45rem; }
+.publish-tips p { margin: 0; }
+.community-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 2.4rem 0 1rem; flex-wrap: wrap; }
+.community-head h3 { margin: 0; font-size: 1.25rem; }
+.photo-placeholder { display: flex; align-items: center; justify-content: center; height: 100%; min-height: 180px; font-size: 3rem; background: linear-gradient(135deg, #dfe8fb, #eef4ff); }
+.community-desc { font-size: .86rem; margin: .4rem 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.community-card .property-actions { flex-wrap: wrap; }
+.community-card .property-actions .button { font-size: .8rem; padding: .45rem .7rem; }
+
 /* Responsive */
 @media (max-width: 900px) {
-  .hero-grid, .map-layout, .airport-grid, .finance-grid, .investor-grid, .footer-grid { grid-template-columns: 1fr; }
+  .hero-grid, .map-layout, .airport-grid, .finance-grid, .investor-grid, .footer-grid, .publish-layout { grid-template-columns: 1fr; }
+  .form-row-2 { grid-template-columns: 1fr; }
+  .publish-side { position: static; }
   .main-nav { display: none; }
   .floating-card { left: 8px; }
 }

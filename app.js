@@ -347,6 +347,166 @@ function renderAll() {
   if (details && !details.querySelector('h3')) renderMapDetails(null);
 }
 
+/* ---------- publicar gratis (backend gratuito anónimo: textdb.online) ----------
+   Sin cuentas ni correos del dueño del sitio. Clave de índice fija y aleatoria.
+   Límites del servicio: 500 escrituras/IP/día, 200k caracteres por registro,
+   borrado a los 30 días sin visitas. Solo para demo. */
+const IDX_KEY = 'asuInvIdxX9k2Qp7Lm4Zt8Wq1';
+const DB_WRITE = 'https://textdb.online/update';
+const DB_READ = 'https://textdb.online/';
+const MAX_COMMUNITY = 48;
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function randKey(prefix) {
+  const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let s = '';
+  const rnd = new Uint32Array(18);
+  crypto.getRandomValues(rnd);
+  for (const n of rnd) s += chars[n % chars.length];
+  return prefix + s;
+}
+
+async function dbRead(key) {
+  const res = await fetch(DB_READ + key, { cache: 'no-store' });
+  const text = await res.text();
+  if (!text) return null;
+  try { return JSON.parse(text); } catch { return null; }
+}
+
+async function dbWrite(key, value) {
+  const body = new URLSearchParams({ key, value });
+  const res = await fetch(DB_WRITE, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: body.toString()
+  });
+  const data = await res.json().catch(() => null);
+  if (!data || data.status !== 1) throw new Error((data && data.error) || 'write failed');
+  return data;
+}
+
+/* Comprime una imagen a JPEG base64 (máx ~maxPx px, calidad q) */
+function compressImage(file, maxPx = 900, q = 0.62) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const scale = Math.min(1, maxPx / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.width * scale));
+      canvas.height = Math.max(1, Math.round(img.height * scale));
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL('image/jpeg', q));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image load failed')); };
+    img.src = url;
+  });
+}
+
+async function readCompressedPhotos(fileList) {
+  const files = Array.from(fileList || []).slice(0, 3);
+  const out = [];
+  for (const f of files) {
+    if (!f.type.startsWith('image/')) continue;
+    try {
+      let data = await compressImage(f);
+      // si quedó muy grande, reintentar más comprimida
+      if (data.length > 90000) data = await compressImage(f, 640, 0.5);
+      out.push(data);
+    } catch { /* saltar imagen invalida */ }
+    if (out.join('').length > 160000) break; // no pasar el límite del registro
+  }
+  return out;
+}
+
+const KIND_LABEL = {
+  es: { departamento: 'Departamento', casa: 'Casa', terreno: 'Terreno', edificio: 'Edificio', local: 'Local comercial', quinta: 'Quinta / chacra', otro: 'Otro' },
+  en: { departamento: 'Apartment', casa: 'House', terreno: 'Land', edificio: 'Building', local: 'Commercial space', quinta: 'Country house / farm', otro: 'Other' }
+};
+
+async function loadCommunity() {
+  const grid = $('#communityGrid');
+  if (!grid) return;
+  grid.innerHTML = `<p class="empty-note">${t('Cargando publicaciones…', 'Loading listings…')}</p>`;
+  try {
+    const index = (await dbRead(IDX_KEY)) || [];
+    if (!index.length) {
+      grid.innerHTML = `<p class="empty-note">${t('Todavía no hay publicaciones. ¡Sé el primero en publicar gratis!', 'No listings yet. Be the first to list for free!')}</p>`;
+      return;
+    }
+    const items = await Promise.all(index.slice(0, MAX_COMMUNITY).map(async (entry) => {
+      try { return await dbRead(entry.k); } catch { return null; }
+    }));
+    const list = items.filter(Boolean).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    if (!list.length) {
+      grid.innerHTML = `<p class="empty-note">${t('No hay publicaciones disponibles.', 'No listings available.')}</p>`;
+      return;
+    }
+    grid.innerHTML = list.map((L) => {
+      const photo = (L.photos && L.photos[0]) || '';
+      const price = L.price ? fmtUSD(L.price) + (L.price * rate ? ` <small>· ${fmtPYG(L.price * rate)}</small>` : '') : t('Consultar', 'Inquire');
+      const contact = [];
+      if (L.phone) contact.push(`<a class="button btn-ghost" href="tel:${esc(L.phone)}">📞 ${t('Llamar', 'Call')}</a>`);
+      if (L.email) contact.push(`<a class="button btn-ghost" href="mailto:${esc(L.email)}?subject=${encodeURIComponent('Consulta: ' + L.title)}">✉️ ${t('Correo', 'Email')}</a>`);
+      if (L.video) contact.push(`<a class="button btn-ghost" href="${esc(L.video)}" target="_blank" rel="noopener">🎬 ${t('Video', 'Video')}</a>`);
+      contact.push(`<a class="button btn-map" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(L.address + ', Asuncion, Paraguay')}">📍 ${t('Mapa', 'Map')}</a>`);
+      const date = L.ts ? new Date(L.ts).toLocaleDateString(lang === 'es' ? 'es-PY' : 'en-US') : '';
+      return `
+      <article class="property-card community-card">
+        <div class="photo">
+          ${photo ? `<img src="${photo}" alt="${esc(L.title)}" loading="lazy">` : `<div class="photo-placeholder">🏠</div>`}
+          <span class="badge disponible" style="position:static">${KIND_LABEL[lang][L.kind] || esc(L.kind)}</span>
+        </div>
+        <div class="property-body">
+          <h3>${esc(L.title)}</h3>
+          <p class="property-meta">${esc(L.address)}${date ? ' · ' + date : ''}</p>
+          <p class="property-price">${price}</p>
+          ${L.desc ? `<p class="muted community-desc">${esc(L.desc)}</p>` : ''}
+          <p class="property-meta">${t('Publicado por', 'Listed by')} ${esc(L.owner)}</p>
+          <div class="property-actions">${contact.join('')}</div>
+        </div>
+      </article>`;
+    }).join('');
+  } catch {
+    grid.innerHTML = `<p class="empty-note">${t('No se pudieron cargar las publicaciones (servicio demo no disponible).', 'Could not load listings (demo service unavailable).')}</p>`;
+  }
+}
+
+async function submitListing(form) {
+  const fd = new FormData(form);
+  const photos = await readCompressedPhotos(fd.get('photos'));
+  const listing = {
+    k: null,
+    ts: Date.now(),
+    owner: String(fd.get('owner') || '').slice(0, 80),
+    phone: String(fd.get('phone') || '').slice(0, 30),
+    email: String(fd.get('email') || '').slice(0, 120),
+    kind: String(fd.get('kind') || 'otro'),
+    title: String(fd.get('title') || '').slice(0, 90),
+    price: Math.max(0, parseInt(fd.get('price'), 10) || 0),
+    address: String(fd.get('address') || '').slice(0, 160),
+    desc: String(fd.get('desc') || '').slice(0, 600),
+    video: /^https?:\/\//.test(fd.get('video') || '') ? String(fd.get('video')).slice(0, 300) : '',
+    photos
+  };
+  const key = randKey('asuInvL');
+  listing.k = key;
+  await dbWrite(key, JSON.stringify(listing));
+  // actualizar índice (lectura-escritura; suficiente para demo de bajo tráfico)
+  let index = [];
+  try { index = (await dbRead(IDX_KEY)) || []; } catch { index = []; }
+  if (!Array.isArray(index)) index = [];
+  index = index.filter((e) => e && e.k).slice(-(MAX_COMMUNITY - 1));
+  index.push({ k: key, ts: listing.ts });
+  await dbWrite(IDX_KEY, JSON.stringify(index));
+  return listing;
+}
+
 /* ---------- events ---------- */
 document.addEventListener('DOMContentLoaded', () => {
   $('#langToggle').addEventListener('click', () => { lang = lang === 'es' ? 'en' : 'es'; applyLang(); });
@@ -388,7 +548,51 @@ document.addEventListener('DOMContentLoaded', () => {
     e.target.reset();
   });
 
+  /* --- publicar gratis --- */
+  const pubAddr = $('#pubAddress');
+  let addrTimer = null;
+  pubAddr.addEventListener('input', () => {
+    clearTimeout(addrTimer);
+    addrTimer = setTimeout(() => {
+      const v = pubAddr.value.trim();
+      $('#pubMap').src = 'https://www.google.com/maps?q=' +
+        encodeURIComponent(v ? v + ', Asunción, Paraguay' : 'Asunción, Paraguay') + '&z=15&output=embed';
+    }, 700);
+  });
+
+  const pubPhotos = $('#pubPhotos');
+  pubPhotos.addEventListener('change', () => {
+    const n = Math.min(pubPhotos.files.length, 3);
+    $('#pubPhotoNote').textContent = n
+      ? t(`${n} foto(s) seleccionada(s). Se comprimen automáticamente.`, `${n} photo(s) selected. They are auto-compressed.`)
+      : '';
+  });
+
+  $('#publishForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $('#pubSubmit');
+    const msg = $('#pubMessage');
+    btn.disabled = true;
+    msg.textContent = t('Publicando…', 'Publishing…');
+    try {
+      await submitListing(e.target);
+      msg.textContent = '✓ ' + t('¡Publicado! Tu ficha ya aparece abajo para todos.', '✓ Published! Your listing now appears below for everyone.');
+      e.target.reset();
+      $('#pubPhotoNote').textContent = '';
+      $('#pubMap').src = 'https://www.google.com/maps?q=' + encodeURIComponent('Asunción, Paraguay') + '&z=12&output=embed';
+      loadCommunity();
+    } catch (err) {
+      msg.textContent = '✗ ' + t('No se pudo publicar (servicio demo saturado o sin conexión). Probá de nuevo en unos minutos.',
+        'Could not publish (demo service busy or offline). Try again in a few minutes.');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $('#communityRefresh').addEventListener('click', loadCommunity);
+
   renderAll();
   renderMapDetails(null);
   fetchRate();
+  loadCommunity();
 });

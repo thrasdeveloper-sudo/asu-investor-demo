@@ -20,6 +20,7 @@
         <a href="#propiedades" data-es="Propiedades" data-en="Properties">Propiedades</a>
         <a href="#mapa" data-es="Mapa" data-en="Map">Mapa</a>
         <a href="#bancos" data-es="Dólar y bancos" data-en="Dollar & banks">Dólar y bancos</a>
+        <a href="#publicar" data-es="Publicar gratis" data-en="List for free">Publicar gratis</a>
         <a href="#inversionistas" data-es="Contacto" data-en="Contact">Contacto</a>
       </nav>
       <button id="langToggle" class="lang-toggle" type="button" aria-label="Switch to English">EN</button>
@@ -177,6 +178,74 @@
           <th data-es="Índice (0–100)" data-en="Score (0–100)">Índice (0–100)</th>
         </tr></thead><tbody id="salesTable"></tbody></table>
       </div>
+    </div></section>
+
+    <!-- PUBLICAR GRATIS -->
+    <section class="section section-muted" id="publicar"><div class="container">
+      <div class="section-heading">
+        <div><p class="eyebrow" data-es="PUBLICÁ GRATIS" data-en="LIST FOR FREE">PUBLICÁ GRATIS</p>
+        <h2 data-es="Publicá tu departamento, casa o terreno" data-en="List your apartment, house or land">Publicá tu departamento, casa o terreno</h2></div>
+        <p data-es="Completá la ficha, agregá fotos y ubicación: tu publicación aparece abaixo para todos. No requiere registro." data-en="Fill in the form, add photos and location: your listing appears below for everyone. No sign-up needed.">Completá la ficha, agregá fotos y ubicación: tu publicación aparece abajo para todos. No requiere registro.</p>
+      </div>
+
+      <div class="publish-layout">
+        <form id="publishForm" class="contact-form publish-form">
+          <div class="form-row-2">
+            <label><span data-es="Tu nombre *" data-en="Your name *">Tu nombre *</span>
+              <input name="owner" type="text" required data-es-placeholder="Nombre y apellido" data-en-placeholder="Full name" placeholder="Nombre y apellido"></label>
+            <label><span data-es="Teléfono / WhatsApp *" data-en="Phone / WhatsApp *">Teléfono / WhatsApp *</span>
+              <input name="phone" type="tel" required data-es-placeholder="+595 981 000 000" data-en-placeholder="+595 981 000 000" placeholder="+595 981 000 000"></label>
+          </div>
+          <div class="form-row-2">
+            <label><span data-es="Correo (opcional)" data-en="Email (optional)">Correo (opcional)</span>
+              <input name="email" type="email" data-es-placeholder="nombre@ejemplo.com" data-en-placeholder="name@example.com" placeholder="nombre@ejemplo.com"></label>
+            <label><span data-es="Tipo de publicación *" data-en="Listing type *">Tipo de publicación *</span>
+              <select name="kind" required>
+                <option value="departamento" data-es="Departamento" data-en="Apartment">Departamento</option>
+                <option value="casa" data-es="Casa" data-en="House">Casa</option>
+                <option value="terreno" data-es="Terreno" data-en="Land">Terreno</option>
+                <option value="edificio" data-es="Edificio" data-en="Building">Edificio</option>
+                <option value="local" data-es="Local comercial" data-en="Commercial space">Local comercial</option>
+                <option value="quinta" data-es="Quinta / chacra" data-en="Country house / farm">Quinta / chacra</option>
+                <option value="otro" data-es="Otro" data-en="Other">Otro</option>
+              </select></label>
+          </div>
+          <label><span data-es="Título *" data-en="Title *">Título *</span>
+            <input name="title" type="text" required maxlength="90" data-es-placeholder="Ej: Departamento 2 dormitorios en Villa Morra" data-en-placeholder="E.g.: 2-bedroom apartment in Villa Morra" placeholder="Ej: Departamento 2 dormitorios en Villa Morra"></label>
+          <div class="form-row-2">
+            <label><span data-es="Precio en USD (opcional)" data-en="Price in USD (optional)">Precio en USD (opcional)</span>
+              <input name="price" type="number" min="0" step="1000" data-es-placeholder="Ej: 85000" data-en-placeholder="E.g.: 85000" placeholder="Ej: 85000"></label>
+            <label><span data-es="Dirección o barrio *" data-en="Address or neighborhood *">Dirección o barrio *</span>
+              <input name="address" id="pubAddress" type="text" required data-es-placeholder="Ej: Calle Chile 1450, Villa Morra" data-en-placeholder="E.g.: 1450 Chile St., Villa Morra" placeholder="Ej: Calle Chile 1450, Villa Morra"></label>
+          </div>
+          <label><span data-es="Descripción" data-en="Description">Descripción</span>
+            <textarea name="desc" rows="3" maxlength="600" data-es-placeholder="Ambientes, amenities, estado, condiciones de venta…" data-en-placeholder="Rooms, amenities, condition, sale terms…" placeholder="Ambientes, amenities, estado, condiciones de venta…"></textarea></label>
+          <label><span data-es="Fotos (hasta 3, se comprimen solas)" data-en="Photos (up to 3, auto-compressed)">Fotos (hasta 3, se comprimen solas)</span>
+            <input name="photos" id="pubPhotos" type="file" accept="image/*" multiple></label>
+          <p id="pubPhotoNote" class="form-hint"></p>
+          <label><span data-es="Video ( enlace de YouTube, opcional)" data-en="Video (YouTube link, optional)">Video (enlace de YouTube, opcional)</span>
+            <input name="video" type="url" data-es-placeholder="https://youtube.com/…" data-en-placeholder="https://youtube.com/…" placeholder="https://youtube.com/…"></label>
+          <button class="button button-primary" id="pubSubmit" type="submit" data-es="Publicar gratis" data-en="List for free">Publicar gratis</button>
+          <p id="pubMessage" class="form-message" aria-live="polite"></p>
+        </form>
+
+        <aside class="publish-side">
+          <h3 data-es="Vista previa del mapa" data-en="Map preview">Vista previa del mapa</h3>
+          <p class="muted" data-es="Escribí la dirección y el mapa se actualiza solo." data-en="Type the address and the map updates automatically.">Escribí la dirección y el mapa se actualiza solo.</p>
+          <iframe id="pubMap" title="Mapa de la publicación" src="https://www.google.com/maps?q=Asunci%C3%B3n,%20Paraguay&z=12&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <div class="publish-tips">
+            <p data-es="📌 Tu publicación queda pública para cualquier visitante." data-en="📌 Your listing is public to any visitor.">📌 Tu publicación queda pública para cualquier visitante.</p>
+            <p data-es="🔒 No publiques datos sensibles (no pedimos DNI ni documentos)." data-en="🔒 Don't post sensitive data (we don't ask for ID or documents).">🔒 No publiques datos sensibles (no pedimos DNI ni documentos).</p>
+            <p data-es="⏳ Servicio demo gratuito: las fichas sin visitas se borran a los 30 días." data-en="⏳ Free demo service: listings without visits are removed after 30 days.">⏳ Servicio demo gratuito: las fichas sin visitas se borran a los 30 días.</p>
+          </div>
+        </aside>
+      </div>
+
+      <div class="community-head">
+        <h3 data-es="Publicaciones de la comunidad" data-en="Community listings">Publicaciones de la comunidad</h3>
+        <button id="communityRefresh" class="button button-small" type="button" data-es="Actualizar" data-en="Refresh">Actualizar</button>
+      </div>
+      <div id="communityGrid" class="property-grid" aria-live="polite"></div>
     </div></section>
 
     <!-- INVERSIONISTAS -->
